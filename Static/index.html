@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MainzApp: organiza tu rutina, registra hábitos y adapta tu día."
+    />
+    <title>MainzApp | Dashboard diario</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Ir al inicio de MainzApp">
+          <span class="brand__logo" aria-hidden="true">M</span>
+          <span>
+            <strong>MainzApp</strong>
+            <small>Tu día, bajo control</small>
+          </span>
+        </a>
+
+        <div class="topbar__summary">
+          <div class="date" aria-label="Fecha actual">
+            <span class="date__day" id="currentDay">Hoy</span>
+            <span class="date__full" id="currentDate"></span>
+          </div>
+
+          <div class="score" aria-label="Puntaje del día">
+            <span class="score__value" id="dailyScore">0</span>
+            <span class="score__label">puntos</span>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="welcome section-heading" aria-labelledby="welcomeTitle">
+          <div>
+            <p class="eyebrow">RESUMEN DIARIO</p>
+            <h1 id="welcomeTitle">Construye un buen día.</h1>
+            <p id="progressMessage">Completa tu primer bloque para empezar a sumar.</p>
+          </div>
+
+          <div class="overall-progress">
+            <div class="overall-progress__label">
+              <span>Progreso general</span>
+              <strong id="overallProgressText">0%</strong>
+            </div>
+            <div
+              class="progress-bar progress-bar--large"
+              role="progressbar"
+              aria-label="Progreso general"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="overallProgressBar"
+            >
+              <span id="overallProgressFill"></span>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="progressTitle">
+          <div class="section-heading section-heading--row">
+            <div>
+              <p class="eyebrow">HÁBITOS Y ENFOQUE</p>
+              <h2 id="progressTitle">Tu progreso</h2>
+            </div>
+            <span class="section-note" id="completedCounter">0 de 0 bloques</span>
+          </div>
+
+          <div class="progress-grid" id="progressCards"></div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="dashboard-main">
+            <section class="next-block card" aria-labelledby="nextBlockHeading">
+              <div class="card__header">
+                <div>
+                  <p class="eyebrow">SIGUIENTE PASO</p>
+                  <h2 id="nextBlockHeading">Próximo bloque</h2>
+                </div>
+                <span class="status-pill" id="nextBlockStatus">Pendiente</span>
+              </div>
+
+              <div id="nextBlockContent" class="next-block__content"></div>
+            </section>
+
+            <section class="schedule-section card" aria-labelledby="scheduleTitle">
+              <div class="card__header">
+                <div>
+                  <p class="eyebrow">AGENDA</p>
+                  <h2 id="scheduleTitle">Plan de hoy</h2>
+                </div>
+                <button class="button button--ghost button--small" id="resetDayButton" type="button">
+                  Restablecer
+                </button>
+              </div>
+
+              <div class="schedule-list" id="scheduleList"></div>
+            </section>
+          </div>
+
+          <aside class="dashboard-side">
+            <section class="quick-actions card" aria-labelledby="quickActionsTitle">
+              <div class="card__header">
+                <div>
+                  <p class="eyebrow">ATAJOS</p>
+                  <h2 id="quickActionsTitle">Acciones rápidas</h2>
+                </div>
+              </div>
+
+              <div class="actions-grid">
+                <button class="action-button" type="button" data-action="meal">
+                  <span class="action-button__icon" aria-hidden="true">🍽</span>
+                  <span>Registrar comida</span>
+                </button>
+                <button class="action-button" type="button" data-action="start">
+                  <span class="action-button__icon" aria-hidden="true">▶</span>
+                  <span>Iniciar bloque</span>
+                </button>
+                <button class="action-button" type="button" data-action="war">
+                  <span class="action-button__icon" aria-hidden="true">⚔</span>
+                  <span>Añadir guerra</span>
+                </button>
+                <button class="action-button" type="button" data-action="exercise">
+                  <span class="action-button__icon" aria-hidden="true">🏃</span>
+                  <span>Registrar ejercicio</span>
+                </button>
+                <button class="action-button" type="button" data-action="sleep">
+                  <span class="action-button__icon" aria-hidden="true">☾</span>
+                  <span>Registrar sueño</span>
+                </button>
+                <button class="action-button" type="button" data-action="reorganize">
+                  <span class="action-button__icon" aria-hidden="true">↻</span>
+                  <span>Reorganizar día</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="alerts card" aria-labelledby="alertsTitle">
+              <div class="card__header">
+                <div>
+                  <p class="eyebrow">ATENCIÓN</p>
+                  <h2 id="alertsTitle">Alertas del día</h2>
+                </div>
+                <span class="alert-count" id="alertCount">0</span>
+              </div>
+              <div class="alerts-list" id="alertsList"></div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="event-dialog" id="warDialog" aria-labelledby="warDialogTitle">
+      <form class="event-form" id="warForm">
+        <div class="event-form__header">
+          <div>
+            <p class="eyebrow">EVENTO INESPERADO</p>
+            <h2 id="warDialogTitle">Añadir guerra</h2>
+          </div>
+          <button
+            class="icon-button"
+            id="closeWarDialog"
+            type="button"
+            aria-label="Cerrar formulario"
+          >
+            ×
+          </button>
+        </div>
+
+        <label>
+          Nombre del evento
+          <input id="warTitle" name="title" type="text" value="Guerra de Clash" required />
+        </label>
+
+        <div class="form-row">
+          <label>
+            Hora de inicio
+            <input id="warStartTime" name="startTime" type="time" required />
+          </label>
+          <label>
+            Hora de fin
+            <input id="warEndTime" name="endTime" type="time" required />
+          </label>
+        </div>
+
+        <p class="form-help">
+          MainzApp detectará si este evento se cruza con otro bloque.
+        </p>
+
+        <div class="form-actions">
+          <button class="button button--ghost" id="cancelWarButton" type="button">Cancelar</button>
+          <button class="button button--primary" type="submit">Añadir al día</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
