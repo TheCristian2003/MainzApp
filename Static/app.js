@@ -3,94 +3,57 @@
 // La aplicación usa únicamente JavaScript vanilla y localStorage.
 // ============================================================================
 
-const STORAGE_PREFIX = "mainzapp-day";
+// Cambiamos la versión para cargar el nuevo horario aunque exista un día
+// guardado con la estructura anterior.
+const STORAGE_PREFIX = "mainzapp-day-v2";
 
 // Horario base. Puedes añadir o editar bloques conservando esta misma estructura.
 const defaultSchedule = [
   {
     id: "block-1",
-    title: "Desayuno",
-    type: "meal",
+    title: "Despertar y salir de la cama",
+    type: "wake",
     startTime: "08:00",
-    endTime: "08:45",
+    endTime: "08:20",
     priority: 5,
     protected: true,
     movable: false,
     reducible: false,
-    minDuration: 45,
+    minDuration: 20,
     status: "pending",
   },
   {
     id: "block-2",
-    title: "Desarrollo de MainzApp",
-    type: "productivity",
-    startTime: "09:00",
-    endTime: "11:00",
-    priority: 4,
-    protected: false,
-    movable: true,
-    reducible: true,
-    minDuration: 60,
-    status: "pending",
-  },
-  {
-    id: "block-3",
-    title: "Pausa y movimiento",
-    type: "break",
-    startTime: "11:00",
-    endTime: "11:30",
-    priority: 2,
-    protected: false,
-    movable: true,
-    reducible: true,
-    minDuration: 15,
-    status: "pending",
-  },
-  {
-    id: "block-4",
-    title: "Aprendizaje",
-    type: "learning",
-    startTime: "11:30",
-    endTime: "13:00",
+    title: "Activación suave: agua, tender cama, luz",
+    type: "routine",
+    startTime: "08:20",
+    endTime: "09:00",
     priority: 3,
     protected: false,
     movable: true,
     reducible: true,
-    minDuration: 45,
+    minDuration: 20,
     status: "pending",
   },
   {
-    id: "block-5",
-    title: "Almuerzo",
+    id: "block-3",
+    title: "Desayuno",
     type: "meal",
-    startTime: "13:00",
-    endTime: "14:00",
+    startTime: "09:00",
+    endTime: "09:45",
     priority: 5,
     protected: true,
     movable: false,
     reducible: false,
-    minDuration: 60,
-    status: "pending",
-  },
-  {
-    id: "block-6",
-    title: "Ejercicio",
-    type: "exercise",
-    startTime: "16:00",
-    endTime: "17:00",
-    priority: 4,
-    protected: true,
-    movable: true,
-    reducible: false,
     minDuration: 45,
     status: "pending",
   },
   {
-    id: "block-7",
-    title: "Clash casual",
+    id: "block-4",
+    title: "Clash bloque 1",
     type: "clash",
-    startTime: "17:30",
-    endTime: "18:15",
+    startTime: "10:00",
+    endTime: "10:45",
     priority: 2,
     protected: false,
     movable: true,
@@ -99,25 +62,25 @@ const defaultSchedule = [
     status: "pending",
   },
   {
-    id: "block-8",
-    title: "Cena",
-    type: "meal",
-    startTime: "19:30",
-    endTime: "20:15",
-    priority: 5,
-    protected: true,
-    movable: false,
-    reducible: false,
-    minDuration: 45,
+    id: "block-5",
+    title: "Clash bloque 2",
+    type: "clash",
+    startTime: "10:45",
+    endTime: "12:15",
+    priority: 2,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 30,
     status: "pending",
   },
   {
-    id: "block-9",
-    title: "Tiempo libre",
-    type: "distraction",
-    startTime: "20:30",
-    endTime: "21:15",
-    priority: 1,
+    id: "block-6",
+    title: "Tarea doméstica ligera",
+    type: "domestic",
+    startTime: "12:15",
+    endTime: "12:45",
+    priority: 3,
     protected: false,
     movable: true,
     reducible: true,
@@ -125,31 +88,202 @@ const defaultSchedule = [
     status: "pending",
   },
   {
-    id: "block-10",
-    title: "Dormir",
-    type: "sleep",
-    startTime: "23:00",
-    endTime: "23:59",
+    id: "block-7",
+    title: "Desarrollo de tu app personal",
+    type: "productivity",
+    startTime: "12:45",
+    endTime: "13:15",
+    priority: 4,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 20,
+    status: "pending",
+  },
+  {
+    id: "block-8",
+    title: "Descanso / preparar almuerzo",
+    type: "break",
+    startTime: "13:15",
+    endTime: "14:00",
+    priority: 2,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 20,
+    status: "pending",
+  },
+  {
+    id: "block-9",
+    title: "Almuerzo",
+    type: "meal",
+    startTime: "14:00",
+    endTime: "15:00",
     priority: 5,
     protected: true,
     movable: false,
     reducible: false,
-    minDuration: 59,
+    minDuration: 60,
+    status: "pending",
+  },
+  {
+    id: "block-10",
+    title: "Ejercicio en casa",
+    type: "exercise",
+    startTime: "15:00",
+    endTime: "15:45",
+    priority: 4,
+    protected: true,
+    movable: false,
+    reducible: false,
+    minDuration: 45,
+    status: "pending",
+  },
+  {
+    id: "block-11",
+    title: "Aprendizaje productivo",
+    type: "learning",
+    startTime: "15:45",
+    endTime: "17:00",
+    priority: 3,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 45,
+    status: "pending",
+  },
+  {
+    id: "block-12",
+    title: "Baño",
+    type: "routine",
+    startTime: "17:00",
+    endTime: "17:30",
+    priority: 3,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 15,
+    status: "pending",
+  },
+  {
+    id: "block-13",
+    title: "Merienda o batido, Clash bloque 3",
+    type: "clash",
+    startTime: "17:30",
+    endTime: "19:00",
+    priority: 2,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 30,
+    status: "pending",
+  },
+  {
+    id: "block-14",
+    title: "Desarrollo app / práctica técnica",
+    type: "productivity",
+    startTime: "19:00",
+    endTime: "20:15",
+    priority: 4,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 45,
+    status: "pending",
+  },
+  {
+    id: "block-15",
+    title: "Descanso",
+    type: "break",
+    startTime: "20:15",
+    endTime: "21:00",
+    priority: 2,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 20,
+    status: "pending",
+  },
+  {
+    id: "block-16",
+    title: "Cena o Clash",
+    type: "meal",
+    startTime: "21:00",
+    endTime: "22:00",
+    priority: 5,
+    protected: true,
+    movable: false,
+    reducible: false,
+    minDuration: 60,
+    status: "pending",
+  },
+  {
+    id: "block-17",
+    title: "Cena o Clash",
+    type: "meal",
+    startTime: "22:00",
+    endTime: "22:40",
+    priority: 5,
+    protected: true,
+    movable: false,
+    reducible: false,
+    minDuration: 40,
+    status: "pending",
+  },
+  {
+    id: "block-18",
+    title: "Cierre del día",
+    type: "routine",
+    startTime: "22:40",
+    endTime: "23:10",
+    priority: 3,
+    protected: false,
+    movable: true,
+    reducible: true,
+    minDuration: 20,
+    status: "pending",
+  },
+  {
+    id: "block-19",
+    title: "Prepararte para dormir",
+    type: "sleep",
+    startTime: "23:10",
+    endTime: "23:40",
+    priority: 5,
+    protected: true,
+    movable: false,
+    reducible: false,
+    minDuration: 30,
+    status: "pending",
+  },
+  {
+    id: "block-20",
+    title: "Dormir",
+    type: "sleep",
+    startTime: "23:40",
+    endTime: "00:00",
+    priority: 5,
+    protected: true,
+    movable: false,
+    reducible: false,
+    minDuration: 20,
     status: "pending",
   },
 ];
 
 const typeDetails = {
-  meal: { label: "Comida", color: "#f5b942" },
-  sleep: { label: "Sueño", color: "#a77bff" },
-  exercise: { label: "Ejercicio", color: "#36c78b" },
-  productivity: { label: "Productividad", color: "#5599ff" },
-  learning: { label: "Aprendizaje", color: "#5cb8ff" },
-  clash: { label: "Clash", color: "#ef784f" },
-  clash_war: { label: "Guerra de Clash", color: "#ef3038" },
-  domestic: { label: "Tarea doméstica", color: "#73b6a1" },
-  break: { label: "Descanso", color: "#8a8a95" },
-  distraction: { label: "Distracción", color: "#ef6d9d" },
+  meal: { label: "Comida", color: "#f5b942", icon: "meal", asset: "../Assets/Meals.svg" },
+  sleep: { label: "Sueño", color: "#a77bff", icon: "sleep", asset: "../Assets/sleep.svg" },
+  exercise: { label: "Ejercicio", color: "#36c78b", icon: "exercise", asset: "../Assets/exercise.svg" },
+  productivity: { label: "Productividad", color: "#5599ff", icon: "productivity", asset: "../Assets/App.svg" },
+  learning: { label: "Aprendizaje", color: "#5cb8ff", icon: "learning" },
+  clash: { label: "Clash", color: "#ef784f", icon: "war", asset: "../Assets/Clash.svg" },
+  clash_war: { label: "Guerra de Clash", color: "#ef3038", icon: "war", asset: "../Assets/Clash.svg" },
+  domestic: { label: "Tarea doméstica", color: "#73b6a1", icon: "domestic" },
+  break: { label: "Descanso", color: "#8a8a95", icon: "break" },
+  distraction: { label: "Distracción", color: "#ef6d9d", icon: "distraction", asset: "../Assets/Distraction.svg" },
+  wake: { label: "Inicio del día", color: "#ffcf5c", icon: "sleep", asset: "../Assets/sleep.svg" },
+  routine: { label: "Rutina", color: "#73b6a1", icon: "domestic" },
 };
 
 const statusLabels = {
@@ -161,26 +295,47 @@ const statusLabels = {
   shortened: "Recortado",
   cancelled: "Cancelado",
   protected: "Protegido",
+  pending_reschedule: "Pendiente de reorganizar",
 };
 
 const progressDefinitions = [
-  { key: "meal", name: "Comidas", icon: "🍽", color: "#f5b942", unit: "completadas" },
-  { key: "sleep", name: "Sueño", icon: "☾", color: "#a77bff", unit: "registrado" },
-  { key: "exercise", name: "Ejercicio", icon: "◆", color: "#36c78b", unit: "completado" },
-  { key: "productivity", name: "App", icon: "⌘", color: "#5599ff", unit: "bloques" },
-  { key: "clash", name: "Clash", icon: "⚔", color: "#ef784f", unit: "bloques" },
+  { key: "meal", name: "Comidas", asset: "../Assets/Meals.svg", color: "#f5b942", unit: "completadas" },
+  { key: "sleep", name: "Sueño", asset: "../Assets/sleep.svg", color: "#a77bff", unit: "registrado" },
+  { key: "exercise", name: "Ejercicio", asset: "../Assets/exercise.svg", color: "#36c78b", unit: "completado" },
+  { key: "productivity", name: "App", asset: "../Assets/App.svg", color: "#5599ff", unit: "bloques" },
+  { key: "clash", name: "Clash", asset: "../Assets/Clash.svg", color: "#ef784f", unit: "bloques" },
   {
     key: "distraction",
     name: "Distracciones",
-    icon: "!",
+    asset: "../Assets/Distraction.svg",
     color: "#ef6d9d",
     unit: "controladas",
   },
 ];
 
+// Devuelve un icono del sprite incluido en index.html.
+// Así las categorías comparten un estilo consistente sin librerías externas.
+function renderIcon(iconName) {
+  return `
+    <svg class="category-icon" aria-hidden="true" viewBox="0 0 24 24">
+      <use href="#icon-${iconName}"></use>
+    </svg>
+  `;
+}
+
+// Usa el SVG de Assets cuando existe y conserva el icono interno como respaldo.
+function renderTypeIcon(type) {
+  if (type.asset) {
+    return `<img class="category-asset" src="${type.asset}" alt="" loading="lazy" />`;
+  }
+
+  return renderIcon(type.icon);
+}
+
 let schedule = [];
 let alerts = [];
 let toastTimer;
+let pendingReorganization = null;
 
 const elements = {
   currentDay: document.querySelector("#currentDay"),
@@ -203,8 +358,14 @@ const elements = {
   warTitle: document.querySelector("#warTitle"),
   warStartTime: document.querySelector("#warStartTime"),
   warEndTime: document.querySelector("#warEndTime"),
+  warPriority: document.querySelector("#warPriority"),
   closeWarDialog: document.querySelector("#closeWarDialog"),
   cancelWarButton: document.querySelector("#cancelWarButton"),
+  reorganizationDialog: document.querySelector("#reorganizationDialog"),
+  reorganizationSuggestions: document.querySelector("#reorganizationSuggestions"),
+  closeReorganizationDialog: document.querySelector("#closeReorganizationDialog"),
+  cancelReorganizationButton: document.querySelector("#cancelReorganizationButton"),
+  applyReorganizationButton: document.querySelector("#applyReorganizationButton"),
   toast: document.querySelector("#toast"),
 };
 
@@ -258,10 +419,24 @@ function timeToMinutes(time) {
 }
 
 function minutesToTime(totalMinutes) {
+  if (totalMinutes === 24 * 60) return "00:00";
+
   const safeMinutes = Math.max(0, Math.min(totalMinutes, 23 * 60 + 59));
   const hours = Math.floor(safeMinutes / 60);
   const minutes = safeMinutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+// Un final a las 00:00 pertenece al cierre de este mismo día (24:00),
+// no al inicio. Estas funciones evitan duraciones negativas.
+function getBlockEndMinutes(block) {
+  const start = timeToMinutes(block.startTime);
+  const end = timeToMinutes(block.endTime);
+  return end === 0 && start > 0 ? 24 * 60 : end;
+}
+
+function getBlockDuration(block) {
+  return getBlockEndMinutes(block) - timeToMinutes(block.startTime);
 }
 
 function sortSchedule() {
@@ -285,7 +460,13 @@ function calculateOverallProgress() {
 
 function getNextBlock() {
   const activeBlock = schedule.find((block) => block.status === "in-progress");
-  const availableStatuses = ["pending", "moved", "shortened", "partial"];
+  const availableStatuses = [
+    "pending",
+    "moved",
+    "shortened",
+    "partial",
+    "pending_reschedule",
+  ];
   return (
     activeBlock ||
     schedule.find((block) => availableStatuses.includes(block.status))
@@ -330,9 +511,15 @@ function renderProgressCards() {
           : `${progress.completed}/${progress.total}`;
 
       return `
-        <article class="progress-card" style="--accent: ${definition.color}">
+        <article
+          class="progress-card"
+          style="--accent: ${definition.color}"
+          data-progress="${progress.percent}"
+        >
           <div class="progress-card__top">
-            <span class="progress-card__icon" aria-hidden="true">${definition.icon}</span>
+            <span class="progress-card__icon progress-card__icon--asset">
+              <img src="${definition.asset}" alt="" loading="lazy" />
+            </span>
             <span class="progress-card__name">${definition.name}</span>
           </div>
           <div class="progress-card__value">
@@ -435,7 +622,11 @@ function renderSchedule() {
 
   elements.scheduleList.innerHTML = schedule
     .map((block) => {
-      const type = typeDetails[block.type] || { label: "Actividad", color: "#8a8a95" };
+      const type = typeDetails[block.type] || {
+        label: "Actividad",
+        color: "#8a8a95",
+        icon: "productivity",
+      };
       const completed = block.status === "completed";
 
       return `
@@ -445,11 +636,14 @@ function renderSchedule() {
           style="--type-color: ${type.color}"
         >
           <time class="schedule-item__time">${block.startTime} – ${block.endTime}</time>
-          <span class="schedule-item__line" aria-hidden="true"></span>
+          <span class="schedule-item__category" aria-hidden="true">
+            ${renderTypeIcon(type)}
+          </span>
           <div>
             <div class="schedule-item__title">${block.title}</div>
             <p class="schedule-item__meta">
               ${type.label}
+              · Prioridad ${block.priority}
               ${block.protected ? " · Protegido" : ""}
               <span class="schedule-item__state">· ${statusLabels[block.status]}</span>
             </p>
@@ -462,14 +656,14 @@ function renderSchedule() {
               data-block-id="${block.id}"
               aria-label="Iniciar ${block.title}"
               ${completed || block.status === "in-progress" ? "disabled" : ""}
-            >▶</button>
+            >${renderIcon("play")}</button>
             <button
               class="schedule-item__action"
               type="button"
               data-block-action="complete"
               data-block-id="${block.id}"
               aria-label="${completed ? "Reabrir" : "Completar"} ${block.title}"
-            >${completed ? "↶" : "✓"}</button>
+            >${renderIcon(completed ? "undo" : "check")}</button>
           </div>
         </article>
       `;
@@ -574,15 +768,18 @@ function closeWarDialog() {
 
 function blocksOverlap(firstBlock, secondBlock) {
   const firstStart = timeToMinutes(firstBlock.startTime);
-  const firstEnd = timeToMinutes(firstBlock.endTime);
+  const firstEnd = getBlockEndMinutes(firstBlock);
   const secondStart = timeToMinutes(secondBlock.startTime);
-  const secondEnd = timeToMinutes(secondBlock.endTime);
+  const secondEnd = getBlockEndMinutes(secondBlock);
   return firstStart < secondEnd && firstEnd > secondStart;
 }
 
-function detectConflicts(newBlock) {
-  return schedule.filter(
-    (block) => block.status !== "cancelled" && blocksOverlap(block, newBlock),
+function detectConflicts(newBlock, sourceSchedule = schedule) {
+  return sourceSchedule.filter(
+    (block) =>
+      block.id !== newBlock.id &&
+      block.status !== "cancelled" &&
+      blocksOverlap(block, newBlock),
   );
 }
 
@@ -591,6 +788,7 @@ function addUnexpectedEvent(event) {
 
   const startTime = elements.warStartTime.value;
   const endTime = elements.warEndTime.value;
+  const priority = Number(elements.warPriority.value);
 
   if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
     showToast("La hora de fin debe ser posterior a la hora de inicio.");
@@ -603,33 +801,32 @@ function addUnexpectedEvent(event) {
     type: "clash_war",
     startTime,
     endTime,
-    priority: 4,
+    priority,
     protected: false,
     movable: false,
     reducible: false,
-    minDuration: timeToMinutes(endTime) - timeToMinutes(startTime),
+    minDuration: getBlockDuration({ startTime, endTime }),
     status: "pending",
   };
 
   const conflicts = detectConflicts(warBlock);
   schedule.push(warBlock);
-
-  if (conflicts.length > 0) {
-    alerts.push({
-      id: `conflict-${warBlock.id}`,
-      title: "Choque de horario",
-      message: `${warBlock.title} se cruza con ${conflicts.map((block) => block.title).join(", ")}.`,
-      eventId: warBlock.id,
-    });
-  }
+  rebuildConflictAlerts();
 
   closeWarDialog();
   elements.warForm.reset();
-  updateAndSave(
-    conflicts.length
-      ? `Evento añadido. Detectamos ${conflicts.length} choque${conflicts.length > 1 ? "s" : ""}.`
-      : "Guerra añadida sin conflictos.",
+  saveData();
+  renderDashboard();
+
+  if (conflicts.length === 0) {
+    showToast("Guerra añadida sin conflictos.");
+    return;
+  }
+
+  showToast(
+    `Evento añadido. Detectamos ${conflicts.length} choque${conflicts.length > 1 ? "s" : ""}.`,
   );
+  prepareReorganization(warBlock.id);
 }
 
 function findConflictPairs() {
@@ -649,8 +846,8 @@ function findConflictPairs() {
   return conflicts;
 }
 
-function findAvailableSlot(block, startAfter, duration) {
-  const dayEnd = 23 * 60 + 59;
+function findAvailableSlot(block, startAfter, duration, workingSchedule) {
+  const dayEnd = 24 * 60;
   let candidateStart = startAfter;
 
   while (candidateStart + duration <= dayEnd) {
@@ -658,7 +855,7 @@ function findAvailableSlot(block, startAfter, duration) {
       startTime: minutesToTime(candidateStart),
       endTime: minutesToTime(candidateStart + duration),
     };
-    const conflict = schedule
+    const conflict = workingSchedule
       .filter((item) => item.id !== block.id && item.status !== "cancelled")
       .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
       .find((item) => blocksOverlap(item, candidate));
@@ -669,79 +866,217 @@ function findAvailableSlot(block, startAfter, duration) {
         endTime: candidate.endTime,
         wasShortened:
           duration <
-          timeToMinutes(block.endTime) - timeToMinutes(block.startTime),
+          getBlockDuration(block),
       };
     }
 
-    candidateStart = timeToMinutes(conflict.endTime) + 15;
+    candidateStart = getBlockEndMinutes(conflict);
   }
 
   return null;
 }
 
 function rebuildConflictAlerts() {
-  alerts = findConflictPairs().map(([firstBlock, secondBlock], index) => ({
-    id: `conflict-${index}-${firstBlock.id}-${secondBlock.id}`,
-    title: "Choque de horario",
-    message: `${firstBlock.title} se cruza con ${secondBlock.title}.`,
-  }));
-}
+  alerts = findConflictPairs().map(([firstBlock, secondBlock], index) => {
+    const protectedBlock = [firstBlock, secondBlock].find((block) => block.protected);
 
-// Reorganización básica: mueve actividades flexibles al primer espacio libre.
-// Si es necesario, puede recortarlas hasta su duración mínima.
-function reorganizeDay() {
-  const conflictPairs = findConflictPairs();
-  const alreadyMoved = new Set();
-  let movedBlocks = 0;
-
-  conflictPairs.forEach(([firstBlock, secondBlock]) => {
-    const movableBlock = [firstBlock, secondBlock].find(
-      (block) =>
-        block.movable && !block.protected && !alreadyMoved.has(block.id),
-    );
-    const fixedBlock = movableBlock === firstBlock ? secondBlock : firstBlock;
-
-    if (!movableBlock || !fixedBlock) return;
-
-    const originalDuration =
-      timeToMinutes(movableBlock.endTime) - timeToMinutes(movableBlock.startTime);
-    const startAfter = timeToMinutes(fixedBlock.endTime) + 15;
-    let availableSlot = findAvailableSlot(
-      movableBlock,
-      startAfter,
-      originalDuration,
-    );
-
-    if (!availableSlot && movableBlock.reducible) {
-      availableSlot = findAvailableSlot(
-        movableBlock,
-        startAfter,
-        movableBlock.minDuration,
-      );
+    if (protectedBlock) {
+      return {
+        id: `protected-${index}-${firstBlock.id}-${secondBlock.id}`,
+        title: "Bloque protegido",
+        message: `${protectedBlock.title} no debe moverse. El choque debe resolverse ajustando el otro evento.`,
+      };
     }
 
-    if (!availableSlot) return;
+    return {
+      id: `conflict-${index}-${firstBlock.id}-${secondBlock.id}`,
+      title: "Choque pendiente",
+      message: `${firstBlock.title} se cruza con ${secondBlock.title}.`,
+    };
+  });
+}
 
-    movableBlock.startTime = availableSlot.startTime;
-    movableBlock.endTime = availableSlot.endTime;
-    movableBlock.status = availableSlot.wasShortened ? "shortened" : "moved";
-    alreadyMoved.add(movableBlock.id);
-    movedBlocks += 1;
+function createBlockSuggestion(block, fixedBlock, workingSchedule) {
+  const originalDuration = getBlockDuration(block);
+  const startAfter = getBlockEndMinutes(fixedBlock);
+  let availableSlot = findAvailableSlot(
+    block,
+    startAfter,
+    originalDuration,
+    workingSchedule,
+  );
+
+  if (!availableSlot && block.reducible && block.minDuration < originalDuration) {
+    availableSlot = findAvailableSlot(
+      block,
+      startAfter,
+      block.minDuration,
+      workingSchedule,
+    );
+  }
+
+  if (!availableSlot) {
+    block.status = "pending_reschedule";
+    return {
+      action: "pending_reschedule",
+      blockId: block.id,
+      title: block.title,
+      message: `No se encontró espacio para ${block.title}. Quedará pendiente de reorganizar.`,
+    };
+  }
+
+  const originalStart = block.startTime;
+  const originalEnd = block.endTime;
+  block.startTime = availableSlot.startTime;
+  block.endTime = availableSlot.endTime;
+  block.status = availableSlot.wasShortened ? "shortened" : "moved";
+
+  return {
+    action: availableSlot.wasShortened ? "shorten" : "move",
+    blockId: block.id,
+    title: block.title,
+    originalStart,
+    originalEnd,
+    newStart: availableSlot.startTime,
+    newEnd: availableSlot.endTime,
+    message: availableSlot.wasShortened
+      ? `Recortar y mover ${block.title}: ${originalStart}–${originalEnd} → ${availableSlot.startTime}–${availableSlot.endTime}.`
+      : `Mover ${block.title}: ${originalStart}–${originalEnd} → ${availableSlot.startTime}–${availableSlot.endTime}.`,
+  };
+}
+
+// Calcula propuestas sobre una copia. El calendario real no cambia hasta que
+// la persona pulse "Aplicar reorganización".
+function buildReorganizationPlan(conflictPairs) {
+  const workingSchedule = schedule.map((block) => ({ ...block }));
+  const changes = [];
+  const handledBlocks = new Set();
+  const handledWarnings = new Set();
+
+  conflictPairs.forEach(([originalFirst, originalSecond]) => {
+    const firstBlock = workingSchedule.find((block) => block.id === originalFirst.id);
+    const secondBlock = workingSchedule.find((block) => block.id === originalSecond.id);
+    if (!firstBlock || !secondBlock) return;
+
+    const pair = [firstBlock, secondBlock];
+    const protectedBlock = pair.find((block) => block.protected);
+
+    if (protectedBlock) {
+      const warningKey = `${firstBlock.id}-${secondBlock.id}`;
+      if (!handledWarnings.has(warningKey)) {
+        changes.push({
+          action: "protected",
+          blockId: protectedBlock.id,
+          title: protectedBlock.title,
+          message: `${protectedBlock.title} está protegido y no debe moverse.`,
+        });
+        handledWarnings.add(warningKey);
+      }
+    }
+
+    const movableBlock = pair
+      .filter(
+        (block) =>
+          block.movable &&
+          !block.protected &&
+          block.type !== "clash_war" &&
+          !handledBlocks.has(block.id),
+      )
+      .sort((a, b) => a.priority - b.priority)[0];
+
+    if (!movableBlock) return;
+
+    const fixedBlock = movableBlock.id === firstBlock.id ? secondBlock : firstBlock;
+    changes.push(createBlockSuggestion(movableBlock, fixedBlock, workingSchedule));
+    handledBlocks.add(movableBlock.id);
   });
 
-  if (movedBlocks === 0) {
-    showToast(
-      conflictPairs.length
-        ? "Los choques actuales involucran bloques protegidos o fijos."
-        : "No hay choques de horario. Tu día ya está organizado.",
+  return changes;
+}
+
+function renderReorganizationSuggestions(changes) {
+  const labels = {
+    move: "Mover",
+    shorten: "Recortar",
+    pending_reschedule: "Pendiente",
+    protected: "Protegido",
+  };
+
+  elements.reorganizationSuggestions.innerHTML = changes
+    .map(
+      (change) => `
+        <article class="suggestion-item" data-action="${change.action}">
+          <span class="suggestion-item__badge">${labels[change.action]}</span>
+          <div>
+            <strong>${change.title}</strong>
+            <p>${change.message}</p>
+          </div>
+        </article>
+      `,
+    )
+    .join("");
+
+  const hasApplicableChange = changes.some((change) =>
+    ["move", "shorten", "pending_reschedule"].includes(change.action),
+  );
+  elements.applyReorganizationButton.disabled = !hasApplicableChange;
+}
+
+function prepareReorganization(focusEventId = null) {
+  let conflictPairs = findConflictPairs();
+
+  if (focusEventId) {
+    conflictPairs = conflictPairs.filter(([firstBlock, secondBlock]) =>
+      [firstBlock.id, secondBlock.id].includes(focusEventId),
     );
+  }
+
+  if (conflictPairs.length === 0) {
+    showToast("No hay choques que necesiten reorganización.");
     return;
   }
 
+  const changes = buildReorganizationPlan(conflictPairs);
+  pendingReorganization = { changes, focusEventId };
+  renderReorganizationSuggestions(changes);
+  elements.reorganizationDialog.showModal();
+}
+
+function closeReorganizationDialog() {
+  elements.reorganizationDialog.close();
+  pendingReorganization = null;
+}
+
+function applyReorganization() {
+  if (!pendingReorganization) return;
+
+  const applicableChanges = pendingReorganization.changes.filter((change) =>
+    ["move", "shorten", "pending_reschedule"].includes(change.action),
+  );
+
+  applicableChanges.forEach((change) => {
+    const block = schedule.find((item) => item.id === change.blockId);
+    if (!block) return;
+
+    if (["move", "shorten"].includes(change.action)) {
+      block.startTime = change.newStart;
+      block.endTime = change.newEnd;
+      block.status = change.action === "shorten" ? "shortened" : "moved";
+    } else {
+      block.status = "pending_reschedule";
+    }
+  });
+
+  elements.reorganizationDialog.close();
+  pendingReorganization = null;
   rebuildConflictAlerts();
   updateAndSave(
-    `${movedBlocks} bloque${movedBlocks > 1 ? "s fueron ajustados" : " fue ajustado"} automáticamente.`,
+    `${applicableChanges.length} cambio${applicableChanges.length === 1 ? " aplicado" : "s aplicados"}.`,
   );
+}
+
+function reorganizeDay() {
+  prepareReorganization();
 }
 
 function resetDay() {
@@ -805,10 +1140,28 @@ function addEventListeners() {
   elements.warForm.addEventListener("submit", addUnexpectedEvent);
   elements.closeWarDialog.addEventListener("click", closeWarDialog);
   elements.cancelWarButton.addEventListener("click", closeWarDialog);
+  elements.closeReorganizationDialog.addEventListener(
+    "click",
+    closeReorganizationDialog,
+  );
+  elements.cancelReorganizationButton.addEventListener(
+    "click",
+    closeReorganizationDialog,
+  );
+  elements.applyReorganizationButton.addEventListener(
+    "click",
+    applyReorganization,
+  );
   elements.resetDayButton.addEventListener("click", resetDay);
 
   elements.warDialog.addEventListener("click", (event) => {
     if (event.target === elements.warDialog) closeWarDialog();
+  });
+
+  elements.reorganizationDialog.addEventListener("click", (event) => {
+    if (event.target === elements.reorganizationDialog) {
+      closeReorganizationDialog();
+    }
   });
 }
 

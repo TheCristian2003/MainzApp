@@ -42,7 +42,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -50,8 +51,35 @@ button {
   color: inherit;
 }
 
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.category-icon,
+.action-button__icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.category-asset,
+.action-button__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 a:focus-visible {
   outline: 3px solid rgba(239, 48, 56, 0.4);
   outline-offset: 3px;
@@ -85,16 +113,34 @@ a:focus-visible {
   text-decoration: none;
 }
 
-.brand__logo {
+.brand__logo-wrap {
+  position: relative;
   display: grid;
   width: 44px;
   height: 44px;
   place-items: center;
+  overflow: hidden;
+  padding: 2px;
+  border: 1px solid rgba(255, 94, 101, 0.5);
   border-radius: 13px;
   background: linear-gradient(145deg, #ff4b52, var(--red-dark));
   box-shadow: 0 8px 22px rgba(239, 48, 56, 0.25);
-  font-size: 1.25rem;
-  font-weight: 900;
+}
+
+.brand__logo-wrap::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.12);
+  content: "";
+  pointer-events: none;
+}
+
+.brand__logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
 }
 
 .brand strong,
@@ -262,8 +308,12 @@ h2 {
 
 .progress-card,
 .card {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--border);
-  background: linear-gradient(145deg, rgba(24, 24, 29, 0.96), rgba(16, 16, 20, 0.96));
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.045), transparent 42%),
+    linear-gradient(145deg, rgba(25, 25, 31, 0.98), rgba(14, 14, 18, 0.98));
   box-shadow: var(--shadow);
 }
 
@@ -271,7 +321,46 @@ h2 {
   --accent: var(--red);
   min-width: 0;
   padding: 17px;
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
   border-radius: var(--radius-medium);
+  isolation: isolate;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.progress-card::before {
+  position: absolute;
+  z-index: -1;
+  top: -55px;
+  left: -35px;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+  filter: blur(58px);
+  opacity: 0.15;
+}
+
+.progress-card::after {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  content: "";
+  opacity: 0.55;
+}
+
+.progress-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.25),
+    0 0 30px color-mix(in srgb, var(--accent) 9%, transparent);
+  transform: translateY(-2px);
 }
 
 .progress-card__top,
@@ -287,13 +376,38 @@ h2 {
 
 .progress-card__icon {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
+    rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
   color: var(--accent);
-  font-size: 0.95rem;
+}
+
+.progress-card__icon .category-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.progress-card__icon--asset {
+  overflow: hidden;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.progress-card__icon--asset img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+
+.progress-card:hover .progress-card__icon--asset img {
+  transform: scale(1.08);
 }
 
 .progress-card__name {
@@ -335,6 +449,17 @@ h2 {
 .card {
   padding: 23px;
   border-radius: var(--radius-large);
+}
+
+.card::before {
+  position: absolute;
+  top: 0;
+  right: 24px;
+  left: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .card__header {
@@ -475,24 +600,49 @@ h2 {
 
 .schedule-list {
   display: grid;
+  gap: 8px;
 }
 
 .schedule-item {
   --type-color: var(--text-muted);
   display: grid;
-  grid-template-columns: 95px 12px minmax(0, 1fr) auto;
+  grid-template-columns: 95px 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   min-height: 78px;
-  border-top: 1px solid var(--border);
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 14px;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
 }
 
-.schedule-item:first-child {
-  border-top: 0;
+.schedule-item:nth-child(odd) {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035), transparent 75%),
+    rgba(255, 255, 255, 0.012);
+}
+
+.schedule-item:nth-child(even) {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--type-color) 5%, transparent), transparent 72%),
+    rgba(0, 0, 0, 0.16);
+}
+
+.schedule-item:hover {
+  border-color: color-mix(in srgb, var(--type-color) 28%, var(--border));
+  transform: translateX(2px);
 }
 
 .schedule-item[data-status="completed"] {
-  opacity: 0.58;
+  margin: 0;
+  padding: 9px 12px;
+  border-color: rgba(54, 199, 139, 0.16);
+  background: linear-gradient(90deg, rgba(54, 199, 139, 0.08), transparent);
+  opacity: 0.72;
 }
 
 .schedule-item[data-status="completed"] .schedule-item__title {
@@ -500,10 +650,25 @@ h2 {
 }
 
 .schedule-item[data-status="in-progress"] {
-  margin: 0 -12px;
-  padding: 0 12px;
-  border-radius: 13px;
+  margin: 0;
+  padding: 9px 12px;
+  border-color: rgba(85, 153, 255, 0.24);
   background: rgba(85, 153, 255, 0.06);
+}
+
+.schedule-item[data-status="moved"],
+.schedule-item[data-status="shortened"] {
+  border-color: rgba(85, 153, 255, 0.25);
+  background: linear-gradient(90deg, rgba(85, 153, 255, 0.1), transparent);
+}
+
+.schedule-item[data-status="pending_reschedule"] {
+  border-color: rgba(245, 185, 66, 0.35);
+  background: linear-gradient(90deg, rgba(245, 185, 66, 0.12), transparent);
+}
+
+.schedule-item[data-status="pending_reschedule"] .schedule-item__state {
+  color: var(--yellow);
 }
 
 .schedule-item__time {
@@ -512,11 +677,25 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.schedule-item__line {
-  width: 4px;
+.schedule-item__category {
+  display: grid;
+  width: 36px;
   height: 38px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--type-color) 26%, var(--border));
   border-radius: 99px;
-  background: var(--type-color);
+  background: color-mix(in srgb, var(--type-color) 11%, transparent);
+  color: var(--type-color);
+  overflow: hidden;
+}
+
+.schedule-item__category .category-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.schedule-item__category .category-asset {
+  object-fit: cover;
 }
 
 .schedule-item__title {
@@ -553,6 +732,11 @@ h2 {
   cursor: pointer;
 }
 
+.schedule-item__action .category-icon {
+  width: 15px;
+  height: 15px;
+}
+
 .schedule-item__action:hover {
   border-color: var(--type-color);
   color: var(--text);
@@ -565,6 +749,8 @@ h2 {
 }
 
 .action-button {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -572,7 +758,9 @@ h2 {
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.015);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(239, 48, 56, 0.075), transparent 60%),
+    rgba(255, 255, 255, 0.018);
   color: var(--text-soft);
   cursor: pointer;
   font-size: 0.73rem;
@@ -592,13 +780,24 @@ h2 {
 
 .action-button__icon {
   display: grid;
-  flex: 0 0 31px;
-  height: 31px;
+  flex: 0 0 34px;
+  height: 34px;
   place-items: center;
+  border: 1px solid rgba(239, 48, 56, 0.18);
   border-radius: 9px;
-  background: var(--surface-hover);
+  background: linear-gradient(145deg, rgba(239, 48, 56, 0.16), var(--surface-hover));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
   color: var(--red);
-  font-size: 0.9rem;
+  overflow: hidden;
+}
+
+.action-button__icon img {
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+
+.action-button:hover .action-button__icon img {
+  transform: scale(1.08);
 }
 
 .alert-count {
@@ -674,6 +873,77 @@ h2 {
   padding: 24px;
 }
 
+.reorganization-dialog {
+  width: min(620px, calc(100% - 28px));
+}
+
+.reorganization-panel {
+  padding: 24px;
+}
+
+.reorganization-intro {
+  margin-bottom: 18px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.suggestions-list {
+  display: grid;
+  max-height: min(460px, 55vh);
+  gap: 10px;
+  margin-bottom: 22px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.suggestion-item[data-action="move"],
+.suggestion-item[data-action="shorten"] {
+  border-color: rgba(85, 153, 255, 0.25);
+  background: rgba(85, 153, 255, 0.07);
+}
+
+.suggestion-item[data-action="protected"] {
+  border-color: rgba(239, 48, 56, 0.28);
+  background: var(--red-soft);
+}
+
+.suggestion-item[data-action="pending_reschedule"] {
+  border-color: rgba(245, 185, 66, 0.28);
+  background: rgba(245, 185, 66, 0.07);
+}
+
+.suggestion-item__badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--text-soft);
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.suggestion-item strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.8rem;
+}
+
+.suggestion-item p {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
 .event-form__header {
   display: flex;
   align-items: flex-start;
@@ -703,7 +973,8 @@ h2 {
   font-weight: 650;
 }
 
-.event-form input {
+.event-form input,
+.event-form select {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--border);
@@ -713,7 +984,8 @@ h2 {
   color: var(--text);
 }
 
-.event-form input:focus {
+.event-form input:focus,
+.event-form select:focus {
   border-color: var(--red);
 }
 
@@ -859,7 +1131,7 @@ h2 {
   }
 
   .schedule-item {
-    grid-template-columns: 72px 8px minmax(0, 1fr) auto;
+    grid-template-columns: 72px 34px minmax(0, 1fr) auto;
     gap: 9px;
   }
 

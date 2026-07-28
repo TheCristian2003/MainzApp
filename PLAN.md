@@ -159,3 +159,41 @@ gráficos avanzados
 calendario mensual
 drag and drop
 IA automática
+
+
+## Horario base actual
+
+Este será el horario inicial usado por MainzApp para generar el calendario diario.
+
+| Hora | Actividad |
+|---|---|
+| 8:00 – 8:20 | Despertar y salir de la cama |
+| 8:20 – 9:00 | Activación suave: agua, tender cama, luz |
+| 9:00 – 9:45 | Desayuno |
+| 10:00 – 10:45 | Clash bloque 1 |
+| 10:45 – 12:15 | Clash bloque 2 |
+| 12:15 – 12:45 | Tarea doméstica ligera |
+| 12:45 – 13:15 | Desarrollo de tu app personal |
+| 13:15 – 14:00 | Descanso / preparar almuerzo |
+| 14:00 – 15:00 | Almuerzo |
+| 15:00 – 15:45 | Ejercicio en casa |
+| 15:45 – 17:00 | Aprendizaje productivo |
+| 17:00 – 17:30 | Baño |
+| 17:30 – 19:00 | Merienda o batido, Clash bloque 3 |
+| 19:00 – 20:15 | Desarrollo app / práctica técnica |
+| 20:15 – 21:00 | Descanso |
+| 21:00 – 22:00 | Bloque flexible noche |
+| 22:00 – 22:40 | Cena / Clash según el día |
+| 22:40 – 23:10 | Cierre del día |
+| 23:10 – 23:40 | Prepararte para dormir |
+| 23:40 – 00:00 | Dormir |
+
+## Reglas de reorganización
+
+Cuando se agregue un evento inesperado como guerra o torneo de Clash, MainzApp debe detectar choques de horario y proponer cambios.
+
+La app no debe eliminar comidas, sueño, despertarse, prepararse para dormir ni ejercicio mínimo.
+
+La app puede mover o recortar actividades flexibles como descanso, Clash casual, aprendizaje, tareas domésticas o bloques secundarios de desarrollo.
+
+Si un bloque no puede moverse, debe marcarse como pendiente de reprogramación.
